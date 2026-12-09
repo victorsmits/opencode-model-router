@@ -1,0 +1,21 @@
+src/tui.tsx
+  s_69a035b81475fd::t_61d2264187fee0 37
+tests/tui-smoke.py
+  s_69a035b81475fd::t_61d2264187fee0 166-167,171-172,189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "88d3a46b196b123615daaac75c2e48b3bd4fd383",
+  "prompts": {},
+  "sessions": {
+    "s_69a035b81475fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da5e7fc59ffeYgZnshwnSJcpQ6",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "victor-smits <contact@victorsmits.com>"
+    }
+  }
+}
