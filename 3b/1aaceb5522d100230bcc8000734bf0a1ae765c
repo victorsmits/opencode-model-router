@@ -1,0 +1,22 @@
+src/router.ts
+  s_69a035b81475fd::t_d12ff7b009670c 71-98
+tests/plugin.test.ts
+  s_69a035b81475fd::t_326f270bc13ce2 161
+  s_69a035b81475fd::t_d12ff7b009670c 162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3b1aaceb5522d100230bcc8000734bf0a1ae765c",
+  "prompts": {},
+  "sessions": {
+    "s_69a035b81475fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da5e7fc59ffeYgZnshwnSJcpQ6",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "victor-smits <contact@victorsmits.com>"
+    }
+  }
+}
