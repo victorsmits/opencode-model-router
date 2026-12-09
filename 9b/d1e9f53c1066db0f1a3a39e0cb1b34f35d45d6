@@ -1,0 +1,56 @@
+tests/plugin.test.ts
+  s_ace4576911e8ee::t_f85364d2b61c78 132-140
+  s_ace4576911e8ee::t_dbb10baa98432c 141-149
+  s_ace4576911e8ee::t_7197d9559c3a87 16,20,81,110-120,122-129
+  s_ace4576911e8ee::t_42d76dfb8ad809 97-109,130-131
+  s_ace4576911e8ee::t_a333b74bf48957 121
+tests/models.test.ts
+  s_ace4576911e8ee::t_42d76dfb8ad809 42-51
+src/router.ts
+  s_ace4576911e8ee::t_3d768425cfc3a0 20-21,32
+src/decision.ts
+  s_ace4576911e8ee::t_c4f458ced61e9e 63-64,68,102
+  s_ace4576911e8ee::t_a1587eac359229 2,100-101,103-104
+src/config.ts
+  s_ace4576911e8ee::t_a1587eac359229 31-32,54
+  s_ace4576911e8ee::t_ed3ad1d62b9ce9 144-149
+src/rpc.ts
+  s_ace4576911e8ee::t_2d4edfea6aa6fe 18-34
+README.md
+  s_ace4576911e8ee::t_7197d9559c3a87 25-34
+  s_ace4576911e8ee::t_f11c1984a92879 35,43
+tests/decision.test.ts
+  s_ace4576911e8ee::t_e20504fab88859 52-54
+  s_ace4576911e8ee::t_aed2a3c47eaa8e 51
+  s_ace4576911e8ee::t_eab1f58160c927 32-40
+  s_ace4576911e8ee::t_fa9ba506d12554 50
+  s_ace4576911e8ee::t_c4f458ced61e9e 49
+src/index.ts
+  s_ace4576911e8ee::t_d65c6db3eb731c 6,245-246
+  s_ace4576911e8ee::t_2d4edfea6aa6fe 67-74,116,122,133-147,155-158
+  s_ace4576911e8ee::t_ed3ad1d62b9ce9 148-151
+  s_ace4576911e8ee::t_23982390217cb1 152-154
+src/tui.tsx
+  s_ace4576911e8ee::t_23982390217cb1 139,187
+  s_ace4576911e8ee::t_3562528dd767b8 17,129,140,145-148,163,176-186,188-189,195-205,212-219
+  s_ace4576911e8ee::t_ed3ad1d62b9ce9 190-194,207-211
+  s_ace4576911e8ee::t_57186047844586 206
+src/models.ts
+  s_ace4576911e8ee::t_a1587eac359229 21-24,79-87,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9bd1e9f53c1066db0f1a3a39e0cb1b34f35d45d6",
+  "prompts": {},
+  "sessions": {
+    "s_ace4576911e8ee": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da4e21ea4ffeTYMOAYEorFdmGH",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "victor-smits <contact@victorsmits.com>"
+    }
+  }
+}
