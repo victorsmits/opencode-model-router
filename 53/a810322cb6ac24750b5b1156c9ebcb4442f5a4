@@ -1,0 +1,27 @@
+src/tui.tsx
+  s_1230d144ff64c5::t_f33316d3171dfe 34,38,42
+  s_1230d144ff64c5::t_8e0cc71b0100d2 33,35-37,39-41,43
+  s_1230d144ff64c5::t_15da6709158d23 52-53
+  s_1230d144ff64c5::t_8f08700ef4bebe 225
+tests/tui-smoke.py
+  s_1230d144ff64c5::t_0515afcf6f6a88 167-168,172,174
+  s_1230d144ff64c5::t_0477ff949d540d 161
+  s_1230d144ff64c5::t_2490f5f46422b3 166,184
+  s_1230d144ff64c5::t_18938cdae3ae96 173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "53a810322cb6ac24750b5b1156c9ebcb4442f5a4",
+  "prompts": {},
+  "sessions": {
+    "s_1230d144ff64c5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da11cb18effeDTsPwWWPZ5xyPo",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "victor-smits <contact@victorsmits.com>"
+    }
+  }
+}
