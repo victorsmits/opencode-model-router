@@ -130,14 +130,16 @@ function statsLines(data: Snapshot): string[] {
 
 function Matrix(props: { data: Snapshot }) {
   const candidates = props.data.candidates ?? []
+  const label = (model: typeof candidates[number]) => model.providerID === "openai" ? model.id : `${model.providerID}/${model.id}`
+  const width = Math.max(23, ...candidates.map((model) => label(model).length + 1))
   const denied = new Set(props.data.denyCells ?? [])
   return (
     <box flexDirection="column">
-      <text>{"Modèle".padEnd(23) + EFFORTS.map((effort) => effort.padEnd(7)).join("") + "défaut"}</text>
+      <text>{"Modèle".padEnd(width) + EFFORTS.map((effort) => effort.padEnd(7)).join("") + "défaut"}</text>
       <For each={candidates} fallback={<text>Catalogue vide</text>}>
         {(model) => (
           <box flexDirection="row">
-            <text>{model.id.padEnd(23)}</text>
+            <text>{label(model).padEnd(width)}</text>
             <For each={[...EFFORTS, "default"]}>
               {(effort) => {
                 const available = effort === "default" || model.variants.includes(effort)
@@ -195,7 +197,7 @@ export default Plugin.define({
                 if (data.denyCells?.includes(key)) {
                   description = "Bloquée · sélectionner pour autoriser"
                 }
-                return { title: `${model.id} #${variant}`, value: key, description }
+                return { title: key, value: key, description }
               })
             })
             if (!options.length) {

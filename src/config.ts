@@ -15,7 +15,7 @@ export interface ModelRouterOptions {
   dryRun?: boolean
   logging?: LoggingOptions
   /** Model used for the routing decision (an intermediate, cheap model). */
-  router?: { providerID?: string; id?: string }
+  router?: string | { providerID?: string; id?: string }
   defaultBudget?: number
   minBudget?: number
   maxBudget?: number
@@ -26,6 +26,8 @@ export interface ModelRouterOptions {
   includeRerouteTool?: boolean
   /** Optional quality estimate per model family, 0..1. */
   scoresByFamily?: Record<string, number>
+  /** Models eligible for automatic routing. Empty uses the built-in defaults. */
+  candidateModels?: string[]
   allowlist?: string[]
   denylist?: string[]
   /** Automatic routing exclusions: provider/model#variant (or model#variant). */
@@ -49,6 +51,7 @@ export interface ResolvedConfig {
   rearmOnNewPrompt: boolean
   includeRerouteTool: boolean
   scoresByFamily: Record<string, number>
+  candidateModels: string[]
   allowlist: string[]
   denylist: string[]
   denyCells: string[]
@@ -104,20 +107,22 @@ export function resolveConfig(raw: ModelRouterOptions): ResolvedConfig {
   const r: ModelRouterOptions = {
     ...file,
     ...opts,
-    router: { ...(file.router ?? {}), ...(opts.router ?? {}) },
+    router: typeof opts.router === "object" && typeof file.router === "object"
+      ? { ...file.router, ...opts.router } : opts.router ?? file.router,
     logging: { ...(file.logging ?? {}), ...(opts.logging ?? {}) },
     scoresByFamily: { ...(file.scoresByFamily ?? {}), ...(opts.scoresByFamily ?? {}) },
   }
   const log = r.logging ?? {}
 
-  const routerEnv = process.env.MODEL_ROUTER_ROUTER ?? "" // "provider/model"
+  const routerEnv = process.env.MODEL_ROUTER_ROUTER ?? ""
   let router: ResolvedConfig["router"]
-  if (r.router?.id) {
+  if (typeof r.router === "object" && r.router?.id) {
     router = { providerID: r.router.providerID ?? "openai", id: r.router.id }
   }
-  if (routerEnv.includes("/")) {
-    const [providerID, ...rest] = routerEnv.split("/")
-    router = { providerID, id: rest.join("/") }
+  const ref = routerEnv.includes("/") ? routerEnv : r.router
+  if (typeof ref === "string" && ref) {
+    const [providerID, ...rest] = ref.split("/")
+    router = rest.length ? { providerID, id: rest.join("/") } : { providerID: "openai", id: ref }
   }
 
   const minBudget = clampInt(r.minBudget ?? 3, 1, 50)
@@ -139,6 +144,7 @@ export function resolveConfig(raw: ModelRouterOptions): ResolvedConfig {
     rearmOnNewPrompt: r.rearmOnNewPrompt ?? false,
     includeRerouteTool: r.includeRerouteTool ?? true,
     scoresByFamily: r.scoresByFamily ?? {},
+    candidateModels: (r.candidateModels ?? []).map((key) => key.includes("/") ? key : `openai/${key}`),
     allowlist: r.allowlist ?? [],
     denylist: r.denylist ?? [],
     denyCells: (r.denyCells ?? []).map((key) => {

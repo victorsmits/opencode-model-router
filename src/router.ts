@@ -60,15 +60,15 @@ export async function classify(
   input: { question: string; summary: string; agent: string; steps: number; contextTokens: number; hint?: string },
 ): Promise<{ task: Task; routerCost?: number }> {
   const local = classifyLocally(input.question, input.summary, input.agent, cfg)
-  if (cfg.router?.providerID !== "openai" || local.confidence < 0.65) {
-    return { task: local }
-  }
-  const { data: catalog } = await ctx.model.list()
-  if (!catalog.some((model) => model.providerID === cfg.router?.providerID && model.id === cfg.router.id &&
-      model.enabled && model.status === "active")) {
+  if (!cfg.router || local.confidence < 0.65) {
     return { task: local }
   }
   try {
+    const { data: catalog } = await ctx.model.list()
+    if (!catalog.some((model) => model.providerID === cfg.router?.providerID && model.id === cfg.router.id &&
+        model.enabled && model.status === "active")) {
+      return { task: local }
+    }
     const result = await ctx.generate.text({
       model: cfg.router,
       prompt: [

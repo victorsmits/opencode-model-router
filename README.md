@@ -20,9 +20,25 @@ Dans le dépôt du plugin, `npm ci`, puis référence le dossier **racine** dans
 }
 ```
 
-Le serveur et la TUI se chargent depuis cette seule entrée. OpenAI doit déjà être disponible dans OpenCode. Aucun changement de cœur ou de protocole HTTP n’est requis. **Ne charge pas Gearbox en parallèle** : retire son entrée de `plugins` et garde uniquement `opencode-model-router` pour éviter deux routeurs qui se disputent le modèle et la variante.
+Le serveur et la TUI se chargent depuis cette seule entrée. Les fournisseurs choisis doivent être disponibles dans OpenCode. Aucun changement de cœur ou de protocole HTTP n’est requis. **Ne charge pas Gearbox en parallèle** : retire son entrée de `plugins` et garde uniquement `opencode-model-router` pour éviter deux routeurs qui se disputent le modèle et la variante.
 
-Les options `enabled`, `dryRun`, `allowlist`, `denylist`, `denyCells`, `routeAgents`, `respectUserOverride`, `rearmOnNewPrompt`, `includeRerouteTool` et `scoresByFamily` restent disponibles. Le fichier `~/.config/opencode/model-router.json` reste pris en charge ; les options du plugin prennent le dessus. `dryRun` montre une proposition dans le statut sans modifier la requête.
+Les options `enabled`, `dryRun`, `candidateModels`, `allowlist`, `denylist`, `denyCells`, `routeAgents`, `respectUserOverride`, `rearmOnNewPrompt`, `includeRerouteTool` et `scoresByFamily` restent disponibles. `candidateModels` permet de remplacer la liste de modèles routables par client :
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [{
+    "package": "opencode-model-router",
+    "options": {
+      "candidateModels": ["openai/gpt-6.3-astra", "autre-provider/mon-modele"]
+    }
+  }]
+}
+```
+
+Utilise les identifiants `provider/modèle` du catalogue OpenCode. Un ID court désigne OpenAI. La matrice affiche tous les fournisseurs configurés ; le routage reste chez le fournisseur actif. Sans liste ou avec `[]`, le routeur utilise sa sélection OpenAI par défaut. Les modèles sans capacité prédéfinie reçoivent 0,5.
+
+Le fichier `~/.config/opencode/model-router.json` reste pris en charge ; les options du plugin prennent le dessus. `dryRun` montre une proposition dans le statut sans modifier la requête.
 
 Pour bloquer seulement certaines combinaisons automatiques, sans retirer le modèle :
 
@@ -38,7 +54,9 @@ Pour bloquer seulement certaines combinaisons automatiques, sans retirer le mod�
 
 OpenCode renseigne le catalogue (`model.list().data`, `variants[].id`). Une décision est liée à une cellule réellement présente. Une variante explicite est reportée vers le niveau le plus proche si nécessaire, avec préférence au niveau inférieur en cas d’égalité. Un modèle sans variante reçoit son réglage par défaut ; `variant: null` dans la décision signifie qu’aucun ID de variante n’est transmis à OpenCode.
 
-Le classifieur local combine le prompt, le contexte récent, la difficulté et le nom de l’agent. Un classifieur OpenAI facultatif peut être configuré avec `router: { "providerID": "openai", "id": "…" }` ; par défaut aucun appel supplémentaire n’est effectué. La boucle primaire utilise `experimental.model.resolve` pour changer la **requête effective**, sans modifier la sélection persistée par OpenCode. Le parent fournit le plafond de capacité du sous-agent ; `allowAboveParent: true` le lève explicitement.
+Le classifieur local combine le prompt, le contexte récent, la difficulté et le nom de l’agent. Par défaut, aucun appel supplémentaire n’est effectué. Dans `options`, `"router": "provider/modèle"` permet de transmettre le prompt et du contexte récent à un classifieur, même hors de la matrice. La forme `"router": { "providerID": "openai", "id": "…" }` reste acceptée. En cas d’échec, la classification locale prend le relais.
+
+La boucle primaire utilise `experimental.model.resolve` pour changer la **requête effective**, sans modifier la sélection persistée par OpenCode. Le parent fournit le plafond de capacité du sous-agent ; `allowAboveParent: true` le lève explicitement.
 
 La logique d’effort est intégrée à ce plugin : faible pour une recherche simple, médium pour une édition, élevé pour un debug multi-fichiers, très élevé pour concevoir une architecture. **La planification et l’exécution sont séparées** : `conçois/planifie l’architecture` peut utiliser Astra et `xhigh`; `implémente/refactor cette architecture` est limité aux modèles au plus équivalents à `gpt-6.2-sol`, avec `medium` comme effort visé. Le nom métier « planning » n'est pas une instruction de planification ; `xhigh` automatique demande une classification d'architecture planifiée, de difficulté élevée et suffisamment confiante. Les suivis courts réutilisent la cellule courante sans appel de classification supplémentaire. `none` peut être choisi quand OpenCode l’expose et qu’un raisonnement supplémentaire n’est pas nécessaire.
 

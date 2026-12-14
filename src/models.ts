@@ -33,6 +33,12 @@ export const MODEL_CANDIDATES = [
   "gpt-6.2-astra",
 ]
 
+export function candidateIDs(cfg: ResolvedConfig, provider: string): string[] {
+  if (!cfg.candidateModels.length) return provider === "openai" ? MODEL_CANDIDATES : []
+  const prefix = `${provider}/`
+  return cfg.candidateModels.filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length))
+}
+
 export function validVariants(model: Candidate): string[] {
   return model.variants.filter((variant) => EFFORTS.includes(variant as Effort))
 }
@@ -64,7 +70,7 @@ export async function collectCandidates(ctx: Pick<Context, "model">, cfg: Resolv
 
   for (const m of models) {
     if (!m) continue
-    if (m.providerID !== "openai" || !MODEL_CANDIDATES.includes(String(m.id))) continue
+    if (!candidateIDs(cfg, m.providerID).includes(String(m.id))) continue
     if (m.enabled === false) continue
     if (m.status && m.status !== "active") continue
 
@@ -111,9 +117,10 @@ export async function collectCandidates(ctx: Pick<Context, "model">, cfg: Resolv
   return out.slice(0, cfg.maxCandidates)
 }
 
-export function capability(id: string): number | undefined {
-  const index = MODEL_CANDIDATES.indexOf(id)
+export function capability(id: string, provider = "openai", cfg?: ResolvedConfig): number | undefined {
+  const index = provider === "openai" ? MODEL_CANDIDATES.indexOf(id) : -1
   if (index >= 0) {
     return [0.30, 0.39, 0.56, 0.62, 0.68, 0.72, 0.84, 0.92][index]
   }
+  if (cfg?.candidateModels.includes(`${provider}/${id}`)) return 0.5
 }

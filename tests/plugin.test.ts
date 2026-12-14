@@ -13,7 +13,7 @@ const catalog = [light, intermediate, strong].map((cell) => ({
   variants: (cell === light ? ["none", "low"] : ["low", "medium", "high", "xhigh"]).map((id) => ({ id })),
 }))
 
-async function harness(options: ModelRouterOptions = {}, classifier?: () => unknown, saved?: Map<string, unknown>) {
+async function harness(options: ModelRouterOptions = {}, classifier?: (model: Cell) => unknown, saved?: Map<string, unknown>) {
   const hooks = new Map<string, Function>()
   const rpc = new Map<string, Function>()
   const tools = new Map<string, Function>()
@@ -54,8 +54,8 @@ async function harness(options: ModelRouterOptions = {}, classifier?: () => unkn
     tool: { transform: async (transform: Function) => transform({
       add: ({ name, execute }: { name: string; execute: Function }) => tools.set(name, execute),
     }) },
-    model: { list: async () => ({ data: catalog }) },
-    generate: { text: async () => classifier?.() },
+    model: { list: async () => ({ data: [...catalog, { ...catalog[1], providerID: "other", id: "org/custom" }] }) },
+    generate: { text: async ({ model }: { model: Cell }) => classifier?.(model) },
   }
   const done = await plugin.setup(context as unknown as Context)
   let sequence = 0
@@ -81,6 +81,17 @@ async function harness(options: ModelRouterOptions = {}, classifier?: () => unkn
     toggleCell: async (key: string) => rpc.get("toggleCell")!({ key }),
   }
 }
+
+test("routes implementation on a configured provider and preserves nested model IDs", async () => {
+  const h = await harness({ candidateModels: ["gpt-6.2-sol", "other/org/custom"] })
+  try {
+    expect((await h.snapshot()).candidates).toHaveLength(2)
+    await h.prompt("custom", "Refactor architecture multi-fichiers complexe")
+    const result = await h.resolve("custom", { providerID: "other", id: "initial" })
+    expect(result).toMatchObject({ providerID: "other", id: "org/custom", variant: "medium" })
+    expect((await h.snapshot("custom")).state.decision.providerID).toBe("other")
+  } finally { h.done() }
+})
 
 test("subagent prompt routes on its first primary request and ignores auxiliary requests", async () => {
   const h = await harness()
@@ -204,6 +215,19 @@ test("dryRun exposes proposed cell and keeps the actual request unchanged", asyn
     const { state } = await h.snapshot("s")
     expect(state.selected).toMatchObject(light)
     expect(state.current).toEqual(intermediate)
+  } finally { h.done() }
+})
+
+test("the classifier can use a separate provider outside the matrix", async () => {
+  const calls: Cell[] = []
+  const h = await harness({ router: "other/org/custom" }, (model) => {
+    calls.push(model)
+    return { text: '{"category":"question","difficulty":0.3,"confidence":0.9}' }
+  })
+  try {
+    await h.prompt("route", "Cherche le fichier")
+    expect((await h.resolve("route")).providerID).toBe("openai")
+    expect(calls).toEqual([{ providerID: "other", id: "org/custom" }])
   } finally { h.done() }
 })
 

@@ -10,7 +10,7 @@ export interface Cell {
 }
 
 export interface Decision {
-  providerID: "openai"
+  providerID: string
   modelID: string
   variant: string | null
   reason: string
@@ -52,8 +52,9 @@ export function withinParent(model: Candidate, parent: Cell | undefined, cfg: Re
   if (parent.providerID !== model.providerID) {
     return false
   }
-  const ceiling = capability(parent.id)
-  return cfg.allowAboveParent || parent.id === model.id || (ceiling !== undefined && capability(model.id)! <= ceiling)
+  const ceiling = capability(parent.id, parent.providerID, cfg)
+  const level = capability(model.id, model.providerID, cfg)
+  return cfg.allowAboveParent || parent.id === model.id || (ceiling !== undefined && level !== undefined && level <= ceiling)
 }
 
 export function selectCell(input: Selection, cfg: ResolvedConfig) {
@@ -78,7 +79,7 @@ export function selectCell(input: Selection, cfg: ResolvedConfig) {
     if (model.providerID !== current.providerID || (task.tools && !model.tools)) {
       return false
     }
-    if (task.phase === "implementation" && (capability(model.id) ?? 1) > (capability("gpt-6.2-sol") ?? 0)) {
+    if (task.phase === "implementation" && (capability(model.id, model.providerID, cfg) ?? 1) > (capability("gpt-6.2-sol") ?? 0)) {
       return false
     }
     if (model.contextLimit && input.contextTokens > model.contextLimit) {
@@ -107,7 +108,7 @@ export function selectCell(input: Selection, cfg: ResolvedConfig) {
       if (variant === undefined && validVariants(model).length) {
         level = 1
       }
-      const capacity = model.score ?? capability(model.id) ?? 0.5
+      const capacity = model.score ?? capability(model.id, model.providerID, cfg) ?? 0.5
       const quality = capacity + level * 0.035
       const price = (model.inputCost + 2 * model.outputCost) / (25 + model.inputCost + 2 * model.outputCost)
       const cache = Math.min(1, input.cacheRead / 20_000 + input.contextTokens / 120_000)
@@ -151,7 +152,7 @@ export function selectCell(input: Selection, cfg: ResolvedConfig) {
     cell: winner.cell,
     kept: !!incumbent && winner === incumbent && scored.some(({ cell, base }) => cell.id !== current.id && base > incumbent.base),
     decision: {
-      providerID: "openai",
+      providerID: winner.cell.providerID,
       modelID: winner.cell.id,
       variant: winner.cell.variant ?? null,
       reason,

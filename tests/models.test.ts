@@ -39,6 +39,11 @@ describe("live candidate matrix", () => {
       resolveConfig({ allowlist: ["gpt-6-sol"], denylist: ["openai/gpt-6.1-sol"] }))
     expect(result.map((m) => m.id)).toEqual(["gpt-6-sol"])
   })
+  test("uses the configured candidate model list", async () => {
+    const result = await collectCandidates(catalog([model("custom-model"), model("gpt-6-sol")]),
+      resolveConfig({ candidateModels: ["custom-model"] }))
+    expect(result.map((m) => m.id)).toEqual(["custom-model"])
+  })
   test("blocks only configured model/variant combinations, including provider defaults", async () => {
     const result = await collectCandidates(catalog([
       model("gpt-6-astra", ["medium", "high", "xhigh"]),

@@ -3,7 +3,7 @@ import type { Context } from "@opencode/plugin/promise/plugin"
 import { resolveConfig } from "./config.ts"
 import { cellLabel, sameCell, selectCell, withinParent, type Cell } from "./decision.ts"
 import { createLogger } from "./logger.ts"
-import { collectCandidates, EFFORTS, isCellDenied, MODEL_CANDIDATES, nearestVariant } from "./models.ts"
+import { candidateIDs, collectCandidates, EFFORTS, isCellDenied, MODEL_CANDIDATES, nearestVariant } from "./models.ts"
 import { classify, type Direction } from "./router.ts"
 import { RouterRPC } from "./rpc.ts"
 import { loadState, newState, persist, saveState, type RouteState } from "./state.ts"
@@ -22,7 +22,7 @@ async function readUsage(ctx: Context, prefix = "usage:"): Promise<Usage[]> {
   return usage.filter((row) => row?.cell?.id && Number.isFinite(row.at))
 }
 
-function manualRequest(text: string) {
+function manualRequest(text: string, provider: string, ids: string[]) {
   const explicitEffort = EFFORTS.find((effort) => new RegExp(
     `^(?:${effort}\\s+effort|effort\\s+${effort})(?:$|[.,!:\\s])`, "iu",
   ).test(text.trim()))
@@ -34,9 +34,11 @@ function manualRequest(text: string) {
     return undefined
   }
   const value = match[1].trim().toLowerCase()
-  const normalized = value.replace(/^openai\//, "").replace(/[-\s]+/g, " ")
-  const model = MODEL_CANDIDATES.find((id) => {
-    const name = id.replace(/-/g, " ")
+  const bare = value.startsWith(`${provider.toLowerCase()}/`) ? value.slice(provider.length + 1) : value
+  const normalized = bare.replace(/[-\s]+/g, " ")
+  const models = provider === "openai" ? [...ids, ...MODEL_CANDIDATES] : ids
+  const model = models.find((id) => {
+    const name = id.toLowerCase().replace(/-/g, " ")
     return normalized === name || normalized.startsWith(`${name} `) || normalized.startsWith(`${name}#`)
   })
   const variant = EFFORTS.find((effort) => new RegExp(`(?:^|[#\\s])${effort}(?:$|\\s)`).test(value))
@@ -171,7 +173,8 @@ export default Plugin.define({
     })
 
     await ctx.session.hook("experimental.model.resolve", async (event) => {
-      if (!cfg.enabled || event.kind !== "primary" || event.model.providerID !== "openai" ||
+      const ids = candidateIDs(cfg, event.model.providerID)
+      if (!cfg.enabled || event.kind !== "primary" || !ids.length ||
           (cfg.routeAgents?.length && !cfg.routeAgents.includes(event.agent))) {
         return
       }
@@ -201,7 +204,7 @@ export default Plugin.define({
             drafts.delete(sessionID)
           }
           const fresh = !!prompt && prompt.id !== state.promptID
-          const explicit = fresh ? manualRequest(prompt.text) : undefined
+          const explicit = fresh ? manualRequest(prompt.text, observed.providerID, ids) : undefined
           if (fresh) {
             state.promptID = prompt.id
           }
@@ -233,7 +236,7 @@ export default Plugin.define({
           if (state.mode === "MANUEL" && !state.manual?.variant && !state.pending) {
             const manual = state.manual?.cell
             const catalog = manual && !cfg.dryRun ? (await ctx.model.list()).data : []
-            if (manual && catalog.some((m) => m.providerID === manual.providerID && m.id === manual.id &&
+            if (manual && manual.providerID === observed.providerID && catalog.some((m) => m.providerID === manual.providerID && m.id === manual.id &&
                 m.enabled && m.status === "active" && (!manual.variant || m.variants.some((v) => v.id === manual.variant)))) {
               event.model = modelRef(manual)
             }
@@ -241,7 +244,7 @@ export default Plugin.define({
             await save(sessionID, state)
             return
           }
-          const valid = (cell?: Cell) => candidates.some((model) => model.id === cell?.id && model.providerID === cell.providerID &&
+          const valid = (cell?: Cell) => candidates.some((model) => model.providerID === observed.providerID && model.id === cell?.id && model.providerID === cell.providerID &&
               !isCellDenied(cfg, cell!) &&
               withinParent(model, parent, cfg) && (!cell.variant || model.variants.includes(cell.variant)))
           if (state.mode === "PAUSED" && !state.pending) {
@@ -346,7 +349,7 @@ export default Plugin.define({
     })
 
     await ctx.session.hook("context", (event) => {
-      if (event.model.providerID !== "openai") {
+      if (!candidateIDs(cfg, event.model.providerID).length) {
         drafts.delete(event.sessionID)
       }
     })
