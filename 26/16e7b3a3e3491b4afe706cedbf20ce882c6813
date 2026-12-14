@@ -1,0 +1,42 @@
+src/tui.tsx
+  s_4508a518ab3aa4::t_ecf8bb95620149 133-134,138,142,200
+src/decision.ts
+  s_4508a518ab3aa4::t_7914310790c583 13,55-57,82,111,155
+tests/models.test.ts
+  s_4508a518ab3aa4::t_0533a05a8cf13b 42-46
+src/router.ts
+  s_4508a518ab3aa4::t_2442adee26d133 63,67-71
+src/models.ts
+  s_4508a518ab3aa4::t_7914310790c583 36-41,73,120-121,125
+README.md
+  s_4508a518ab3aa4::t_0533a05a8cf13b 25-32,34-38
+  s_4508a518ab3aa4::t_abe3bcddcb55e9 23,57-59
+  s_4508a518ab3aa4::t_ecf8bb95620149 33,39-41
+src/config.ts
+  s_4508a518ab3aa4::t_7914310790c583 147
+  s_4508a518ab3aa4::t_0533a05a8cf13b 29-30,54
+  s_4508a518ab3aa4::t_2442adee26d133 18,110-111,117,119,122-125
+tests/plugin.test.ts
+  s_4508a518ab3aa4::t_2442adee26d133 16,58,221-230
+  s_4508a518ab3aa4::t_ecf8bb95620149 57,85-94,231-232
+  s_4508a518ab3aa4::t_8b2fbca6698a1f 95
+  s_4508a518ab3aa4::t_39c12d883bd3d3 233
+src/index.ts
+  s_4508a518ab3aa4::t_7914310790c583 6,25,37-41,176-177,207,239,247,352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2616e7b3a3e3491b4afe706cedbf20ce882c6813",
+  "prompts": {},
+  "sessions": {
+    "s_4508a518ab3aa4": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d8c4bbc28ffefAFFjklNVS7Qh4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "victor-smits <contact@victorsmits.com>"
+    }
+  }
+}
